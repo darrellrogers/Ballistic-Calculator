@@ -5,11 +5,28 @@ tells you **both** the distances at which the bullet crosses your line of
 sight — the near zero on the way up and the far zero on the way back down —
 plus the full range card that goes with them.
 
-Written in Python, runs on **iOS, Android and the desktop** from one codebase.
+Runs three ways from one set of physics: a **web app** that installs to any
+phone's home screen and works offline, a **Kivy app** for Android and iOS, and
+a **command line tool** for the desktop.
+
+### Use it now
+
+**https://darrellrogers.github.io/Ballistic-Calculator/**
+
+Open it on your phone and add it to the home screen. It then works with no
+signal at all, which matters because ranges are usually where signal is not.
+Nothing to install, no account, no expiry, and it is identical on iPhone and
+Android.
+
+- **iPhone / iPad** — open in Safari, tap Share, then *Add to Home Screen*
+- **Android** — open in Chrome, tap the *Add to home screen* prompt (or the
+  menu, then *Install app*)
+
+This is the version to send your friends. Just give them the link.
 
 | Setup | Zeros | Range card |
 |---|---|---|
-| ![setup](docs/setup.png) | ![zeros](docs/zeros.png) | ![range card](docs/rangecard.png) |
+| ![setup](docs/img/setup.png) | ![zeros](docs/img/zeros.png) | ![range card](docs/img/rangecard.png) |
 
 ## Why two zeros
 
@@ -89,23 +106,17 @@ pip install kivy-ios && toolchain build python3 kivy && toolchain create Ballist
 
 Then open the generated Xcode project and run it on a device.
 
-**Read this before promising anything to your friends.** Getting a Python app
-onto someone else's iPhone is genuinely harder than Android, and that is Apple's
-rule, not a limitation of this code:
+**Distributing a native iOS build is the hard part, and that is Apple's rule,
+not a limitation of this code:**
 
 | How | What your friends need | Catch |
 |---|---|---|
 | Free sideload with Xcode | A Mac, plugged in | App stops working after **7 days** |
-| TestFlight | Nothing, just a link | You need an **Apple Developer account, $99/year** |
+| TestFlight | Nothing, just a link | **Apple Developer account, $99/year** |
 | App Store | Nothing | $99/year, plus review |
 
-For a handful of friends, TestFlight on a paid developer account is the only
-arrangement that actually stays working. Android has no equivalent hurdle.
-
-If that price is not worth it, say so and the same engine can be wrapped as a
-web app instead — it would run in Safari on any phone, install to the home
-screen, work offline, and cost nothing to hand out by link. The maths in
-`ballistic_chart/` does not change; only the front end does.
+This is exactly why the web app exists. For handing the thing to friends who
+carry iPhones, send them the link and skip all of the above.
 
 ## How accurate is it
 
@@ -150,20 +161,49 @@ This is a computational aid, nothing more. You are responsible for identifying
 your target and what lies beyond it, for knowing your backstop, and for every
 round you send. Never fire based on a calculated number you have not confirmed.
 
+## Two engines, kept honest
+
+The phone app is Python and the web app is JavaScript, so the physics exists
+twice. That is a real risk — two implementations quietly drifting apart is how
+you end up with an app that disagrees with itself about where your bullet goes.
+
+So they are checked against each other mechanically:
+
+```bash
+python3 tools/make_golden.py > tools/golden.json && node tools/crosscheck.js
+```
+
+That runs 75 cases — every preset, plus one load driven hard across zeros,
+altitudes, winds and inclines, plus the reverse-solve and point-blank searches
+— and compares 5,428 individual values. They currently agree to floating-point
+noise: the largest disagreement anywhere is 6 × 10⁻¹⁴ inches. Run it after
+touching either engine.
+
+The preset library is generated the same way, from the Python source:
+
+```bash
+python3 tools/make_presets.py
+```
+
 ## Layout
 
 ```
-main.py                       Kivy app (presentation only)
-ballistic_chart/
+main.py                       Kivy app for Android/iOS (presentation only)
+ballistic_chart/              the engine, pure standard-library Python
     solver.py                 equations of motion, zero and PBR solvers
     drag.py                   G1 and G7 drag tables
     atmosphere.py             air density and speed of sound
-    presets.py                factory load library
+    presets.py                factory load library (source of truth)
     cli.py                    command line front end
+docs/                         the web app, served by GitHub Pages
+    ballistics.js             the engine again, ported and cross-checked
+    presets.js                generated from presets.py
+    app.js                    web front end
+    sw.js                     service worker, makes it work offline
+tools/                        cross-check and code generation
 tests/test_ballistics.py      43 tests, including the published-data checks
 buildozer.spec                Android packaging
 ```
 
-The maths lives entirely in `ballistic_chart/` and has no dependency on Kivy,
-so if a number looks wrong, that is where to argue with it — and the CLI will
-reproduce it without launching a GUI.
+If a number looks wrong, argue with `ballistic_chart/solver.py` — the CLI will
+reproduce it without launching anything.

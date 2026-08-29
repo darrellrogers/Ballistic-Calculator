@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Darrell's Ballistic Chart</title>
+<meta name="description" content="Ballistics calculator that solves both zeros for any load. Works offline.">
+<meta name="theme-color" content="#111318">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ballistic Chart">
+<style>
+:root{
+  --bg:#111318; --card:#1b1e25; --field:#262a33; --line:#31363f;
+  --text:#eef0f3; --muted:#98a0ad; --accent:#ffa41b; --good:#4ecb71;
+  --bad:#f26b62; --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+body{
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  overscroll-behavior-y:none;
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px 96px}
+
+header{display:flex;align-items:center;gap:8px;padding:14px 2px 10px}
+header h1{font-size:16px;margin:0;letter-spacing:.02em;font-weight:600;color:var(--accent)}
+header h1 b{font-weight:800}
+header .ver{margin-left:auto;font-size:11px;color:var(--muted)}
+
+/* The answer stays pinned: at a bench you want it visible while you fiddle. */
+.zeros{
+  position:sticky;top:0;z-index:20;background:var(--card);border-radius:12px;
+  padding:12px;box-shadow:var(--shadow);margin-bottom:12px;
+}
+.zeros .row{display:flex;text-align:center}
+.zeros .half{flex:1}
+.zeros .half+.half{border-left:1px solid var(--line)}
+.zeros .cap{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.zeros .val{font-size:44px;font-weight:800;color:var(--accent);line-height:1.05;
+  font-variant-numeric:tabular-nums}
+.zeros .val.none{color:var(--muted);font-size:34px}
+.zeros .unit{font-size:11px;color:var(--muted)}
+.zeros .sub{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--muted);text-align:center}
+
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{
+  /* 44px minimum: this gets tapped one-handed, outdoors, sometimes gloved. */
+  flex:1;min-height:44px;padding:12px 4px;border:0;border-radius:9px;
+  background:var(--card);color:var(--muted);font:600 13px/1 inherit;
+  cursor:pointer;touch-action:manipulation;
+}
+nav button[aria-selected="true"]{background:var(--field);color:var(--accent)}
+
+.card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:12px;
+  box-shadow:var(--shadow)}
+.card h2{font-size:12px;letter-spacing:.09em;font-weight:700;color:var(--accent);
+  margin:0 0 10px;text-transform:uppercase}
+.hint{font-size:12px;color:var(--muted);margin:10px 2px 0}
+
+.field{display:flex;align-items:center;gap:6px;margin-bottom:8px;min-height:44px}
+.field>label{flex:0 0 38%;font-size:14px}
+.field .ctl{flex:1;display:flex;align-items:center;gap:6px}
+.field .unit{flex:0 0 30px;font-size:12px;color:var(--muted)}
+
+input[type=number],select{
+  width:100%;min-width:0;padding:11px 8px;border:1px solid var(--line);
+  border-radius:8px;background:var(--field);color:var(--text);
+  font:17px/1 inherit;text-align:center;-moz-appearance:textfield;
+  font-variant-numeric:tabular-nums;
+}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+select{text-align:left;text-align-last:left;font-size:15px;
+  /* room on the right for the arrow, so a long load name ellipses instead of
+     running underneath it */
+  padding:11px 26px 11px 10px;text-overflow:ellipsis;white-space:nowrap;
+  overflow:hidden;
+  appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+  linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 15px) 20px,calc(100% - 10px) 20px;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+
+.step{
+  flex:0 0 42px;height:42px;border:0;border-radius:8px;background:var(--field);
+  color:var(--accent);font:400 24px/1 inherit;cursor:pointer;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;
+}
+.step:active{background:var(--accent);color:#12141a}
+
+.modes{display:flex;gap:6px;margin-bottom:10px}
+.modes button{
+  flex:1;padding:12px 2px;border:0;border-radius:8px;background:var(--field);
+  color:var(--text);font:700 13px/1.2 inherit;cursor:pointer;
+}
+.modes button[aria-pressed="true"]{background:var(--accent);color:#12141a}
+
+.stat{display:flex;justify-content:space-between;gap:10px;padding:6px 0;
+  border-bottom:1px solid var(--line);font-size:14px}
+.stat:last-child{border-bottom:0}
+.stat .k{color:var(--muted)}
+.stat .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.stat .v.good{color:var(--good)} .stat .v.bad{color:var(--bad)}
+
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;letter-spacing:.06em;color:var(--accent);text-align:right;
+  padding:6px 4px;border-bottom:1px solid var(--line);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+td{font-size:13px;text-align:right;padding:7px 4px;border-bottom:1px solid #23262d}
+td:first-child{font-weight:700;color:var(--accent)}
+tr.sub td{color:var(--muted)}
+tr.zerorow td{background:rgba(255,164,27,.10)}
+
+.chart{width:100%;height:auto;display:block;touch-action:none}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);
+  margin-top:8px;justify-content:center}
+.legend i{display:inline-block;width:11px;height:2px;vertical-align:middle;
+  margin-right:4px}
+
+.err{background:#3a1f1e;border:1px solid var(--bad);color:#ffd9d6;
+  border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.hide{display:none!important}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:6px 4px 0}
+#install{width:100%;padding:13px;border:1px dashed var(--line);border-radius:10px;
+  background:transparent;color:var(--accent);font:600 14px inherit;cursor:pointer;
+  margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><b>DARRELL'S</b> BALLISTIC CHART</h1>
+  <span class="ver" id="netstate"></span>
+</header>
+
+<div class="zeros">
+  <div class="row">
+    <div class="half">
+      <div class="cap">NEAR ZERO</div>
+      <div class="val" id="nearZero">--</div>
+      <div class="unit">yards</div>
+    </div>
+    <div class="half">
+      <div class="cap">FAR ZERO</div>
+      <div class="val" id="farZero">--</div>
+      <div class="unit">yards</div>
+    </div>
+  </div>
+  <div class="sub" id="zeroSub"></div>
+</div>
+
+<div class="err hide" id="error"></div>
+<button id="install" class="hide">Add to home screen</button>
+
+<nav role="tablist">
+  <button role="tab" id="tab-setup" aria-selected="true">SETUP</button>
+  <button role="tab" id="tab-chart" aria-selected="false">TRAJECTORY</button>
+  <button role="tab" id="tab-card" aria-selected="false">RANGE CARD</button>
+</nav>
+
+<!-- ------------------------------------------------------------- setup -->
+<section id="panel-setup">
+  <div class="card">
+    <h2>Load</h2>
+    <div class="field"><label for="preset">Preset</label>
+      <div class="ctl"><select id="preset"></select></div></div>
+    <div class="field"><label for="drag">Drag model</label>
+      <div class="ctl"><select id="drag"><option>G1</option><option>G7</option></select></div></div>
+    <div class="field"><label for="bc">BC</label>
+      <div class="ctl"><button class="step" data-step="bc" data-dir="-1">−</button>
+      <input type="number" id="bc" inputmode="decimal" step="0.001" min="0.001" max="2">
+      <button class="step" data-step="bc" data-dir="1">+</button></div>
+      <span class="unit"></span></div>
+    <div class="field"><label for="mv">Muzzle vel</label>
+      <div class="ctl"><button class="step" data-step="mv" data-dir="-1">−</button>
+      <input type="number" id="mv" inputmode="numeric" step="10" min="100" max="5000">
+      <button class="step" data-step="mv" data-dir="1">+</button></div>
+      <span class="unit">fps</span></div>
+    <div class="field"><label for="weight">Bullet wt</label>
+      <div class="ctl"><button class="step" data-step="weight" data-dir="-1">−</button>
+      <input type="number" id="weight" inputmode="numeric" step="1" min="1" max="1000">
+      <button class="step" data-step="weight" data-dir="1">+</button></div>
+      <span class="unit">gr</span></div>
+    <p class="hint">BC is off the box. So is muzzle velocity &mdash; and that one
+      comes from a test barrel, not yours. A short barrel can run 200 fps slower.
+      Chronograph it if you can.</p>
+  </div>
+
+  <div class="card">
+    <h2>Sight height</h2>
+    <div class="field"><label for="mount">Mount</label>
+      <div class="ctl"><select id="mount"></select></div></div>
+    <div class="field"><label for="sight">Height</label>
+      <div class="ctl"><button class="step" data-step="sight" data-dir="-1">−</button>
+      <input type="number" id="sight" inputmode="decimal" step="0.1" min="0.1" max="6">
+      <button class="step" data-step="sight" data-dir="1">+</button></div>
+      <span class="unit">in</span></div>
+    <p class="hint">Centre of the bore to centre of the scope tube. This moves
+      the near zero more than anything else on the page.</p>
+  </div>
+
+  <div class="card">
+    <h2>Solve for</h2>
+    <div class="modes">
+      <button id="mode-zero" aria-pressed="true">Zero range</button>
+      <button id="mode-near" aria-pressed="false">Near zero</button>
+      <button id="mode-pbr" aria-pressed="false">Point blank</button>
+    </div>
+    <div class="field"><label for="target" id="targetLabel">Zero at</label>
+      <div class="ctl"><button class="step" data-step="target" data-dir="-1">−</button>
+      <input type="number" id="target" inputmode="numeric" step="5" min="1" max="2000">
+      <button class="step" data-step="target" data-dir="1">+</button></div>
+      <span class="unit" id="targetUnit">yd</span></div>
+    <p class="hint" id="modeHint"></p>
+  </div>
+
+  <div class="card">
+    <h2>Conditions</h2>
+    <div class="field"><label for="temp">Temp</label>
+      <div class="ctl"><button class="step" data-step="temp" data-dir="-1">−</button>
+      <input type="number" id="temp" inputmode="numeric" step="5" min="-60" max="140">
+      <button class="step" data-step="temp" data-dir="1">+</button></div>
+      <span class="unit">&deg;F</span></div>
+    <div class="field"><label for="ptype">Pressure is</label>
+      <div class="ctl"><select id="ptype">
+        <option value="sea">Sea-level (weather app)</option>
+        <option value="station">Station (Kestrel)</option>
+      </select></div></div>
+    <div class="field"><label for="pressure">Pressure</label>
+      <div class="ctl"><button class="step" data-step="pressure" data-dir="-1">−</button>
+      <input type="number" id="pressure" inputmode="decimal" step="0.1" min="15" max="32">
+      <button class="step" data-step="pressure" data-dir="1">+</button></div>
+      <span class="unit">inHg</span></div>
+    <div class="field"><label for="altitude">Altitude</label>
+      <div class="ctl"><button class="step" data-step="altitude" data-dir="-1">−</button>
+      <input type="number" id="altitude" inputmode="numeric" step="250" min="-1000" max="20000">
+      <button class="step" data-step="altitude" data-dir="1">+</button></div>
+      <span class="unit">ft</span></div>
+    <div class="field"><label for="humidity">Humidity</label>
+      <div class="ctl"><button class="step" data-step="humidity" data-dir="-1">−</button>
+      <input type="number" id="humidity" inputmode="numeric" step="5" min="0" max="100">
+      <button class="step" data-step="humidity" data-dir="1">+</button></div>
+      <span class="unit">%</span></div>
+    <div class="field"><label for="wind">Wind</label>
+      <div class="ctl"><button class="step" data-step="wind" data-dir="-1">−</button>
+      <input type="number" id="wind" inputmode="numeric" step="1" min="0" max="60">
+      <button class="step" data-step="wind" data-dir="1">+</button></div>
+      <span class="unit">mph</span></div>
+    <div class="field"><label for="windclock">Wind from</label>
+      <div class="ctl"><select id="windclock"></select></div></div>
+    <div class="field"><label for="look">Incline</label>
+      <div class="ctl"><button class="step" data-step="look" data-dir="-1">−</button>
+      <input type="number" id="look" inputmode="numeric" step="5" min="-60" max="60">
+      <button class="step" data-step="look" data-dir="1">+</button></div>
+      <span class="unit">deg</span></div>
+    <p class="hint">Altitude only counts when the pressure is a sea-level figure.
+      A Kestrel measures where you stand, so pick Station and altitude is ignored.</p>
+  </div>
+
+  <div class="card">
+    <h2>Range card</h2>
+    <div class="field"><label for="maxrange">Out to</label>
+      <div class="ctl"><button class="step" data-step="maxrange" data-dir="-1">−</button>
+      <input type="number" id="maxrange" inputmode="numeric" step="50" min="25" max="2000">
+      <button class="step" data-step="maxrange" data-dir="1">+</button></div>
+      <span class="unit">yd</span></div>
+    <div class="field"><label for="rstep">Every</label>
+      <div class="ctl"><button class="step" data-step="rstep" data-dir="-1">−</button>
+      <input type="number" id="rstep" inputmode="numeric" step="25" min="5" max="200">
+      <button class="step" data-step="rstep" data-dir="1">+</button></div>
+      <span class="unit">yd</span></div>
+  </div>
+</section>
+
+<!-- ------------------------------------------------------------- chart -->
+<section id="panel-chart" class="hide">
+  <div class="card">
+    <h2>Path across the line of sight</h2>
+    <svg class="chart" id="chart" viewBox="0 0 640 300"
+         preserveAspectRatio="xMidYMid meet" role="img"
+         aria-label="Bullet path relative to the line of sight"></svg>
+    <div class="legend">
+      <span><i style="background:#ffa41b"></i>bullet path</span>
+      <span><i style="background:#98a0ad"></i>line of sight</span>
+      <span><i style="background:#4ecb71"></i>zero crossings</span>
+    </div>
+    <p class="hint">The bullet starts below your sight line because the scope
+      sits above the bore, climbs across it, arcs over, and falls back through.
+      Two crossings, and the vertical scale here is exaggerated hundreds of
+      times &mdash; the real arc is far flatter than it looks.</p>
+  </div>
+  <div class="card">
+    <h2>Trajectory</h2>
+    <div id="stats"></div>
+  </div>
+  <div class="card">
+    <h2>Notes</h2>
+    <div id="notes" class="hint" style="margin-top:0"></div>
+  </div>
+</section>
+
+<!-- -------------------------------------------------------------- card -->
+<section id="panel-card" class="hide">
+  <div class="card">
+    <h2>Range card</h2>
+    <table>
+      <thead><tr><th>YD</th><th>DROP</th><th>MOA</th><th>MIL</th>
+        <th>WIND</th><th>FPS</th><th>FT&middot;LB</th></tr></thead>
+      <tbody id="cardBody"></tbody>
+    </table>
+    <p class="hint">Drop is relative to your crosshair: positive is above it,
+      negative below. Dial or hold the MOA or MIL figure. Rows in grey are
+      subsonic, where most bullets stop grouping well.</p>
+  </div>
+</section>
+
+<footer>Computational aid only. Confirm on paper. Know your target and
+  what lies beyond it.</footer>
+
+</div>
+
+<script src="ballistics.js"></script>
+<script src="presets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
