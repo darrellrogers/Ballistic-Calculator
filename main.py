@@ -1,8 +1,8 @@
-"""Darrell's Ballistic Chart -- a ballistics calculator for the firing line.
+"""Darrell's Ballistic Calculator -- a ballistics calculator for the firing line.
 
 Kivy front end.  The same engine runs on the desktop through
-``python3 -m ballistic_chart.cli``; this module is only presentation, so if a number
-looks wrong the place to argue with it is ``ballistic_chart/solver.py``.
+``python3 -m ballistic_calculator.cli``; this module is only presentation, so if a number
+looks wrong the place to argue with it is ``ballistic_calculator/solver.py``.
 
 UI decisions here are all driven by the fact that this gets used outdoors,
 one-handed, in the sun, possibly with hearing protection on and definitely
@@ -31,9 +31,9 @@ from kivy.uix.gridlayout import GridLayout
 from kivy.uix.label import Label
 from kivy.uix.screenmanager import ScreenManager, Screen, SlideTransition
 
-from ballistic_chart.atmosphere import Atmosphere
-from ballistic_chart.presets import PRESETS, SIGHT_HEIGHTS, build, load_names
-from ballistic_chart.solver import Load, Solver
+from ballistic_calculator.atmosphere import Atmosphere
+from ballistic_calculator.presets import PRESETS, SIGHT_HEIGHTS, build, load_names
+from ballistic_calculator.solver import Load, Solver
 
 __version__ = "1.0"
 
@@ -502,10 +502,10 @@ MODE_LABELS = {
 }
 
 
-class BallisticChartApp(App):
-    """Darrell's Ballistic Chart."""
+class BallisticCalculatorApp(App):
+    """Darrell's Ballistic Calculator."""
 
-    title = "Darrell's Ballistic Chart"
+    title = "Darrell's Ballistic Calculator"
 
     CARD = ListProperty(list(CARD))
     FIELD = ListProperty(list(FIELD))
@@ -563,7 +563,7 @@ class BallisticChartApp(App):
         root = BoxLayout(orientation="vertical")
 
         bar = BoxLayout(size_hint_y=None, height=dp(46), padding=[dp(10), 0])
-        title = Label(text="[b]DARRELL'S[/b] BALLISTIC CHART", markup=True,
+        title = Label(text="[b]DARRELL'S[/b] BALLISTIC CALCULATOR", markup=True,
                       font_size=dp(16), color=ACCENT, halign="left",
                       valign="middle")
         title.bind(width=lambda w, v: setattr(w, "text_size", (v, None)))
@@ -812,4 +812,4 @@ def _yd(v):
 
 
 if __name__ == "__main__":
-    BallisticChartApp().run()
+    BallisticCalculatorApp().run()

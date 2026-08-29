@@ -1,4 +1,4 @@
-/* Darrell's Ballistic Chart -- web front end.
+/* Darrell's Ballistic Calculator -- web front end.
  *
  * Presentation only. All the physics lives in ballistics.js, which is a
  * verified port of the Python engine (see tools/crosscheck.js). If a number

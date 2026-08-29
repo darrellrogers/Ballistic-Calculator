@@ -1,8 +1,8 @@
 """Command line front end -- the same engine the phone app uses.
 
-    python3 -m ballistic_chart.cli --preset ".308 Win 168gr Federal GMM" --zero 200
-    python3 -m ballistic_chart.cli --near-zero 50 --preset "5.56 55gr M193"
-    python3 -m ballistic_chart.cli --pbr 6 --preset ".270 Win 130gr SST"
+    python3 -m ballistic_calculator.cli --preset ".308 Win 168gr Federal GMM" --zero 200
+    python3 -m ballistic_calculator.cli --near-zero 50 --preset "5.56 55gr M193"
+    python3 -m ballistic_calculator.cli --pbr 6 --preset ".270 Win 130gr SST"
 """
 
 import argparse
@@ -80,7 +80,7 @@ def report(traj, solver, step_yd, max_range_yd, drift_unit="in"):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        prog="ballistic-chart",
+        prog="ballistic-calculator",
         description="Ballistic zero and trajectory calculator.")
     g = ap.add_argument_group("load")
     g.add_argument("--preset", help="name from the built-in load library")

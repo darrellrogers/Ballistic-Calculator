@@ -1,4 +1,4 @@
-# Buildozer configuration -- Android packaging for Darrell's Ballistic Chart.
+# Buildozer configuration -- Android packaging for Darrell's Ballistic Calculator.
 #
 #   pip install buildozer cython
 #   buildozer -v android debug        # -> bin/*.apk, sideload straight onto a phone
@@ -8,13 +8,13 @@
 # builds are minutes. Build on Linux or macOS; on Windows use WSL2.
 
 [app]
-title = Darrell's Ballistic Chart
-package.name = ballisticchart
+title = Darrell's Ballistic Calculator
+package.name = ballisticcalculator
 package.domain = com.darrellrogers
 
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,json
-source.include_patterns = ballistic_chart/*.py
+source.include_patterns = ballistic_calculator/*.py
 source.exclude_dirs = tests,bin,.buildozer,__pycache__,.git
 
 version = 1.0

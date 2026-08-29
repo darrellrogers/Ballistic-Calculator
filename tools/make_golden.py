@@ -1,6 +1,6 @@
 """Emit golden values from the Python engine for the JavaScript port to match.
 
-Run this after any change to ballistic_chart/, then run tools/crosscheck.js.
+Run this after any change to ballistic_calculator/, then run tools/crosscheck.js.
 The two engines exist because the phone app is Kivy and the web app is not;
 this is what stops them drifting apart.
 
@@ -13,9 +13,9 @@ import sys
 
 sys.path.insert(0, ".")
 
-from ballistic_chart.atmosphere import Atmosphere
-from ballistic_chart.presets import PRESETS, build, load_names
-from ballistic_chart.solver import Solver
+from ballistic_calculator.atmosphere import Atmosphere
+from ballistic_calculator.presets import PRESETS, build, load_names
+from ballistic_calculator.solver import Solver
 
 CONDITIONS = [
     dict(temp_f=59, pressure_inhg=29.92, humidity=0.0, altitude_ft=0),

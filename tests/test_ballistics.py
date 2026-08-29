@@ -10,10 +10,10 @@ wrong.
 import math
 import unittest
 
-from ballistic_chart.atmosphere import Atmosphere, STD_DENSITY
-from ballistic_chart.drag import DragTable
-from ballistic_chart.presets import PRESETS, build, load_names
-from ballistic_chart.solver import Load, Solver
+from ballistic_calculator.atmosphere import Atmosphere, STD_DENSITY
+from ballistic_calculator.drag import DragTable
+from ballistic_calculator.presets import PRESETS, build, load_names
+from ballistic_calculator.solver import Load, Solver
 
 # Federal Gold Medal Match GM308M, .308 Win 168gr Sierra MatchKing.
 # G1 BC 0.462, 2650 fps, published at Army Standard Metro.

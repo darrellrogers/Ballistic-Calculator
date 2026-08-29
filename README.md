@@ -1,4 +1,4 @@
-# Darrell's Ballistic Chart
+# Darrell's Ballistic Calculator
 
 A ballistics calculator for the firing line. Give it a load and a zero, and it
 tells you **both** the distances at which the bullet crosses your line of
@@ -68,15 +68,15 @@ The engine also has a command line front end, and that part needs no
 dependencies at all — just Python:
 
 ```bash
-python3 -m ballistic_chart.cli --preset ".308 Win 168gr Federal GMM" --zero 200
+python3 -m ballistic_calculator.cli --preset ".308 Win 168gr Federal GMM" --zero 200
 ```
 
 ```bash
-python3 -m ballistic_chart.cli --preset "5.56 55gr M193" --near-zero 50
+python3 -m ballistic_calculator.cli --preset "5.56 55gr M193" --near-zero 50
 ```
 
 ```bash
-python3 -m ballistic_chart.cli --list
+python3 -m ballistic_calculator.cli --list
 ```
 
 Tests:
@@ -101,7 +101,7 @@ minutes.
 ### iOS
 
 ```bash
-pip install kivy-ios && toolchain build python3 kivy && toolchain create BallisticChart .
+pip install kivy-ios && toolchain build python3 kivy && toolchain create BallisticCalculator .
 ```
 
 Then open the generated Xcode project and run it on a device.
@@ -189,7 +189,7 @@ python3 tools/make_presets.py
 
 ```
 main.py                       Kivy app for Android/iOS (presentation only)
-ballistic_chart/              the engine, pure standard-library Python
+ballistic_calculator/              the engine, pure standard-library Python
     solver.py                 equations of motion, zero and PBR solvers
     drag.py                   G1 and G7 drag tables
     atmosphere.py             air density and speed of sound
@@ -205,5 +205,5 @@ tests/test_ballistics.py      43 tests, including the published-data checks
 buildozer.spec                Android packaging
 ```
 
-If a number looks wrong, argue with `ballistic_chart/solver.py` — the CLI will
+If a number looks wrong, argue with `ballistic_calculator/solver.py` — the CLI will
 reproduce it without launching anything.

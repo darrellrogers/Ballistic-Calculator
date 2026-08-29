@@ -1,6 +1,6 @@
-/* Darrell's Ballistic Chart -- ballistics engine.
+/* Darrell's Ballistic Calculator -- ballistics engine.
  *
- * A direct port of ballistic_chart/ (Python). The two implementations are
+ * A direct port of ballistic_calculator/ (Python). The two implementations are
  * checked against each other over a grid of loads and conditions by
  * tools/crosscheck.js, and against Federal's published data by the Python
  * test suite. If you change the physics here, change it there too and re-run

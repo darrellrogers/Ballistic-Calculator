@@ -7,7 +7,7 @@
  */
 "use strict";
 
-var CACHE = "ballistic-chart-v1";
+var CACHE = "ballistic-calculator-v1";
 var ASSETS = [
   "./", "./index.html", "./app.js", "./ballistics.js", "./presets.js",
   "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",

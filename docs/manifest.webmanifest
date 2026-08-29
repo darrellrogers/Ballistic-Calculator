@@ -1,6 +1,6 @@
 {
-  "name": "Darrell's Ballistic Chart",
-  "short_name": "Ballistic Chart",
+  "name": "Darrell's Ballistic Calculator",
+  "short_name": "Ballistic Calculator",
   "description": "Solves both zeros for any load, plus the range card that goes with them. Works offline.",
   "start_url": "./",
   "scope": "./",
