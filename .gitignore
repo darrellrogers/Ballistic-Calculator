@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.buildozer/
+bin/
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+.DS_Store
+*.apk
+*.aab

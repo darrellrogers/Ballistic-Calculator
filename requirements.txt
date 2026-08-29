@@ -1,0 +1,4 @@
+# The ballistics engine (ballistic_chart/) has no dependencies at all -- it is
+# pure standard-library Python, and `python3 -m ballistic_chart.cli` runs on a
+# bare interpreter. Kivy is only needed for the phone/desktop GUI.
+kivy[base]==2.3.1
